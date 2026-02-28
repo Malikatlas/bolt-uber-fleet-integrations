@@ -1,0 +1,275 @@
+{
+  "info": {
+    "_postman_id": "a1399d0a-ed35-41dd-9ce6-02b63690b6ea",
+    "name": "Uber Suppliers API",
+    "description": "### Welcome to Postman! This is your first collection. \n\nCollections are your starting point for building and testing APIs. You can use this one to:\n\n• Group related requests\n• Test your API in real-world scenarios\n• Document and share your requests\n\nUpdate the name and overview whenever you’re ready to make it yours.\n\n[Learn more about Postman Collections.](https://learning.postman.com/docs/collections/collections-overview/)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "49665673",
+    "_collection_link": "https://go.postman.co/collection/49665673-a1399d0a-ed35-41dd-9ce6-02b63690b6ea?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "00 - Auth",
+      "item": [
+        {
+          "name": "Get Access Token (client_credentials)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();\r",
+                  "pm.environment.set(\"access_token\", j.access_token);\r",
+                  "pm.environment.set(\"expires_in\", j.expires_in);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials",
+                  "type": "text"
+                },
+                {
+                  "key": "scope",
+                  "value": "{{scope}}",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "{{client_secret}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://login.uber.com/oauth/v2/token",
+              "protocol": "https",
+              "host": [
+                "login",
+                "uber",
+                "com"
+              ],
+              "path": [
+                "oauth",
+                "v2",
+                "token"
+              ]
+            }
+          }
+        }
+      ],
+      "description": "StartFragmentRun **00 - Auth → Get Access Token**EndFragment"
+    },
+    {
+      "name": "10 - Orgs",
+      "item": [
+        {
+          "name": "List Orgs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();\r",
+                  "const orgs = j.organizations || [];\r",
+                  "\r",
+                  "if (orgs.length) {\r",
+                  "    pm.environment.set(\"org_id\", orgs[0].id);\r",
+                  "    console.log(\"Org ID set:\", orgs[0].id);\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/vehicle-suppliers/orgs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "vehicle-suppliers",
+                "orgs"
+              ]
+            }
+          }
+        }
+      ],
+      "description": "StartFragment Run **10 - Orgs → List Orgs** (copy org_id OR auto set later)EndFragment"
+    },
+    {
+      "name": "20 - Transactions",
+      "item": [
+        {
+          "name": "Search Transactions",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const WINDOW_MS = 15 * 60 * 1000;\r",
+                  "const NOW = Date.now();\r",
+                  "\r",
+                  "// init cursor_end_ms if missing\r",
+                  "let cursorEnd = parseInt(pm.environment.get(\"cursor_end_ms\") || \"0\", 10);\r",
+                  "if (!cursorEnd) {\r",
+                  "  cursorEnd = NOW;\r",
+                  "}\r",
+                  "\r",
+                  "// set start/end for this request\r",
+                  "const cursorStart = cursorEnd - WINDOW_MS;\r",
+                  "\r",
+                  "pm.environment.set(\"start_ms\", String(cursorStart));\r",
+                  "pm.environment.set(\"end_ms\", String(cursorEnd));\r",
+                  "\r",
+                  "// move cursor for next iteration\r",
+                  "pm.environment.set(\"cursor_end_ms\", String(cursorStart));\r",
+                  "\r",
+                  "console.log(\"Fetching:\", new Date(cursorStart).toISOString(), \"->\", new Date(cursorEnd).toISOString());"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let json = null;\r",
+                  "try { json = pm.response.json(); } catch (e) {}\r",
+                  "\r",
+                  "const token = json?.paginationResult?.nextPageToken ?? \"\";\r",
+                  "\r",
+                  "pm.environment.set(\"page_token\", token);\r",
+                  "\r",
+                  "console.log(\"nextPageToken saved to env page_token:\", token);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"filters\": [\r\n    {\r\n      \"field\": \"timeRange\",\r\n      \"operator\": \"FILTER_OPERATOR_IN_RANGE\",\r\n      \"value\": [\"{{start_ms}}\", \"{{end_ms}}\"]\r\n    }\r\n  ],\r\n  \"sort\": [\r\n    { \"field\": \"processedAt\", \"direction\": \"DIRECTION_DESCENDING\" }\r\n  ],\r\n  \"pagination_options\": {\r\n    \"pageSize\": 50,\r\n    \"pageToken\": \"{{page_token}}\"\r\n  }\r\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/vehicle-suppliers/transactions?org_id={{org_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "vehicle-suppliers",
+                "transactions"
+              ],
+              "query": [
+                {
+                  "key": "org_id",
+                  "value": "{{org_id}}"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "description": "StartFragmentRun **20 - Transactions → Search Transactions**EndFragment"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ]
+}

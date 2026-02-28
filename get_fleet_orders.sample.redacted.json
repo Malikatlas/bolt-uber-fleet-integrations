@@ -1,0 +1,185 @@
+{
+  "code": 0,
+  "message": "OK",
+  "data": {
+    "company_id": "XXXXX",
+    "company_name": "REDACTED_COMPANY",
+    "total_orders": 9988,
+    "orders": [
+      {
+        "order_reference": "ORDER-REF-XXXX",
+        "driver_name": "REDACTED",
+        "payment_method": "in_app",
+        "driver_uuid": "XXXX-XXXX-XXXX-XXXX",
+        "driver_phone": "REDACTED",
+        "partner_uuid": "XXXX-XXXX-XXXX-XXXX",
+        "payment_confirmed_timestamp": null,
+        "order_created_timestamp": 1772287883,
+        "order_status": "driver_rejected",
+        "driver_cancelled_reason": null,
+        "vehicle_model": "Mercedes-Benz Vito",
+        "vehicle_license_plate": "XXX-XXXX",
+        "price_review_reason": null,
+        "pickup_address": "REDACTED",
+        "destination_address": "REDACTED",
+        "ride_distance": null,
+        "road_distance_at_matching": null,
+        "order_accepted_timestamp": null,
+        "order_pickup_timestamp": null,
+        "order_drop_off_timestamp": null,
+        "order_finished_timestamp": null,
+        "order_stops": [
+          {
+            "lat": 59.73493,
+            "lng": 10.761559,
+            "address": "Vinterbro terrasse 23A, Togrenda 1407",
+            "real_lat": null,
+            "real_lng": null,
+            "type": "pickup"
+          },
+          {
+            "lat": 59.739807,
+            "lng": 10.771332,
+            "address": "Sj\u00f8skogenveien 7, Togrenda 1407",
+            "real_lat": null,
+            "real_lng": null,
+            "type": "dropoff"
+          }
+        ],
+        "order_price": {
+          "booking_fee": null,
+          "cancellation_fee": null,
+          "cash_discount": null,
+          "net_earnings": null,
+          "tip": null,
+          "commission": null,
+          "in_app_discount": null,
+          "toll_fee": null,
+          "ride_price": null
+        },
+        "is_scheduled": false,
+        "category_info": {
+          "name": "Bolt",
+          "seats": 4,
+          "vehicle_type": "car"
+        }
+      },
+      {
+        "order_reference": "ORDER-REF-XXXX",
+        "driver_name": "REDACTED",
+        "payment_method": "in_app",
+        "driver_uuid": "XXXX-XXXX-XXXX-XXXX",
+        "driver_phone": "REDACTED",
+        "partner_uuid": "XXXX-XXXX-XXXX-XXXX",
+        "payment_confirmed_timestamp": 1772288454,
+        "order_created_timestamp": 1772287754,
+        "order_status": "finished",
+        "driver_cancelled_reason": null,
+        "vehicle_model": "Nio ET5",
+        "vehicle_license_plate": "XXX-XXXX",
+        "price_review_reason": null,
+        "pickup_address": "REDACTED",
+        "destination_address": "REDACTED",
+        "ride_distance": 3246,
+        "road_distance_at_matching": null,
+        "order_accepted_timestamp": 1772287763,
+        "order_pickup_timestamp": 1772287982,
+        "order_drop_off_timestamp": 1772288448,
+        "order_finished_timestamp": 1772288454,
+        "order_stops": [
+          {
+            "lat": 59.924848,
+            "lng": 10.844166,
+            "address": "Str\u00f8msveien 241B, Oslo 0668",
+            "real_lat": 59.924833,
+            "real_lng": 10.84382,
+            "type": "pickup"
+          },
+          {
+            "lat": 59.943085,
+            "lng": 10.851186,
+            "address": "Veitvetveien 13, Oslo 0596",
+            "real_lat": 59.943194,
+            "real_lng": 10.851611,
+            "type": "dropoff"
+          }
+        ],
+        "order_price": {
+          "commission": 27.5,
+          "booking_fee": 0,
+          "cancellation_fee": 0,
+          "cash_discount": 0,
+          "in_app_discount": 0,
+          "tip": 0,
+          "toll_fee": 0,
+          "ride_price": 110,
+          "net_earnings": 82.5
+        },
+        "is_scheduled": false,
+        "category_info": {
+          "name": "Bolt",
+          "seats": 4,
+          "vehicle_type": "car"
+        }
+      },
+      {
+        "order_reference": "ORDER-REF-XXXX",
+        "driver_name": "REDACTED",
+        "payment_method": "in_app",
+        "driver_uuid": "XXXX-XXXX-XXXX-XXXX",
+        "driver_phone": "REDACTED",
+        "partner_uuid": "XXXX-XXXX-XXXX-XXXX",
+        "payment_confirmed_timestamp": 1772287444,
+        "order_created_timestamp": 1772286230,
+        "order_status": "finished",
+        "driver_cancelled_reason": null,
+        "vehicle_model": "Nio ET5",
+        "vehicle_license_plate": "XXX-XXXX",
+        "price_review_reason": null,
+        "pickup_address": "REDACTED",
+        "destination_address": "REDACTED",
+        "ride_distance": 5872,
+        "road_distance_at_matching": null,
+        "order_accepted_timestamp": 1772286236,
+        "order_pickup_timestamp": 1772286434,
+        "order_drop_off_timestamp": 1772287440,
+        "order_finished_timestamp": 1772287444,
+        "order_stops": [
+          {
+            "lat": 59.915049,
+            "lng": 10.769679,
+            "address": "T\u00f8yengata 40E, Oslo 0578",
+            "real_lat": 59.915101,
+            "real_lng": 10.769868,
+            "type": "pickup"
+          },
+          {
+            "lat": 59.92915,
+            "lng": 10.84818,
+            "address": "Str\u00f8msveien 266, Tveita, Oslo",
+            "real_lat": 59.929155,
+            "real_lng": 10.847732,
+            "type": "dropoff"
+          }
+        ],
+        "order_price": {
+          "commission": 50.75,
+          "booking_fee": 0,
+          "cancellation_fee": 0,
+          "cash_discount": 0,
+          "in_app_discount": 0,
+          "tip": 0,
+          "toll_fee": 15,
+          "ride_price": 218,
+          "net_earnings": 167.25
+        },
+        "is_scheduled": false,
+        "category_info": {
+          "name": "Bolt",
+          "seats": 4,
+          "vehicle_type": "car"
+        }
+      }
+    ]
+  }
+}

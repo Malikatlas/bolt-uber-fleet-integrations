@@ -1,0 +1,349 @@
+{
+  "info": {
+    "_postman_id": "f07bf3bf-975e-46c5-a4d0-8a2234b51188",
+    "name": "Bolt Fleet Integration API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "49665673",
+    "_collection_link": "https://go.postman.co/collection/49665673-f07bf3bf-975e-46c5-a4d0-8a2234b51188?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "00 - Auth",
+      "item": [
+        {
+          "name": "01 - Get Access Token (Client Credentials)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();\r",
+                  "pm.environment.set(\"bolt_access_token\", j.access_token);\r",
+                  "\r",
+                  "// expires_in is seconds\r",
+                  "const expiresIn = parseInt(j.expires_in || \"600\", 10);\r",
+                  "pm.environment.set(\"bolt_token_expires_in\", expiresIn);\r",
+                  "pm.environment.set(\"bolt_token_expires_at_ms\", String(Date.now() + expiresIn * 1000));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "client_id",
+                  "value": "{{bolt_client_id}}",
+                  "type": "text",
+                  "uuid": "dbb679d1-2fe1-41a9-82bf-d854451e1c6e"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "{{bolt_client_secret}}",
+                  "type": "text",
+                  "uuid": "cc66eaef-66f8-4c60-b8bd-efc3e074723e"
+                },
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials",
+                  "type": "text",
+                  "uuid": "c659fda3-a187-4855-9012-071db2845043"
+                },
+                {
+                  "key": "scope",
+                  "value": "{{bolt_scope}}",
+                  "type": "text",
+                  "uuid": "079c946b-4a5e-4409-ac75-5bacac9f2d53"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{bolt_token_url}}",
+              "host": [
+                "{{bolt_token_url}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Companies",
+      "item": [
+        {
+          "name": "01 - Get Companies",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Companies fetched\", function () {\r",
+                  "  pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "const json = pm.response.json();\r",
+                  "const ids = json?.data?.company_ids;\r",
+                  "\r",
+                  "pm.test(\"company_ids exist\", function () {\r",
+                  "  pm.expect(ids).to.be.an(\"array\").that.is.not.empty;\r",
+                  "});\r",
+                  "\r",
+                  "// Save first company_id as default\r",
+                  "pm.environment.set(\"bolt_company_id\", ids[0]);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bolt_access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{bolt_base_url}}/fleetIntegration/v1/getCompanies",
+              "host": [
+                "{{bolt_base_url}}"
+              ],
+              "path": [
+                "fleetIntegration",
+                "v1",
+                "getCompanies"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 - Drivers",
+      "item": [
+        {
+          "name": "01 - Get Drivers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const now = Math.floor(Date.now() / 1000);\r",
+                  "const sevenDaysAgo = now - (7 * 24 * 60 * 60);\r",
+                  "\r",
+                  "pm.environment.set(\"start_ts\", sevenDaysAgo);\r",
+                  "pm.environment.set(\"end_ts\", now);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bolt_access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"company_id\": {{bolt_company_id}},\r\n  \"start_ts\": {{start_ts}},\r\n  \"end_ts\": {{end_ts}},\r\n  \"limit\": 100,\r\n  \"offset\": 0\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{bolt_base_url}}/fleetIntegration/v1/getDrivers",
+              "host": [
+                "{{bolt_base_url}}"
+              ],
+              "path": [
+                "fleetIntegration",
+                "v1",
+                "getDrivers"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 - Vehicles",
+      "item": [
+        {
+          "name": "01 - Get Vehicles",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bolt_access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"company_id\": {{bolt_company_id}},\r\n  \"start_ts\": {{start_ts}},\r\n  \"end_ts\": {{end_ts}},\r\n  \"limit\": 100,\r\n  \"offset\": 0\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{bolt_base_url}}/fleetIntegration/v1/getVehicles",
+              "host": [
+                "{{bolt_base_url}}"
+              ],
+              "path": [
+                "fleetIntegration",
+                "v1",
+                "getVehicles"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "40 - Orders (Fleet Orders)",
+      "item": [
+        {
+          "name": "01 - Get Fleet Orders",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const now = Math.floor(Date.now()/1000);\r",
+                  "const thirtyDaysAgo = now - (30 * 24 * 60 * 60);\r",
+                  "pm.environment.set(\"start_ts\", thirtyDaysAgo);\r",
+                  "pm.environment.set(\"end_ts\", now);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const now = Math.floor(Date.now() / 1000);\r",
+                  "const sevenDaysAgo = now - (7 * 24 * 60 * 60);\r",
+                  "\r",
+                  "pm.environment.set(\"start_ts\", sevenDaysAgo);\r",
+                  "pm.environment.set(\"end_ts\", now);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bolt_access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"company_ids\": [{{bolt_company_id}}],\r\n  \"start_ts\": {{start_ts}},\r\n  \"end_ts\": {{end_ts}},\r\n  \"limit\": 50,\r\n  \"offset\": 0\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{bolt_base_url}}/fleetIntegration/v1/getFleetOrders",
+              "host": [
+                "{{bolt_base_url}}"
+              ],
+              "path": [
+                "fleetIntegration",
+                "v1",
+                "getFleetOrders"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          "function needsNewToken() {\r",
+          "  const exp = parseInt(pm.environment.get(\"bolt_token_expires_at_ms\") || \"0\", 10);\r",
+          "  const token = pm.environment.get(\"bolt_access_token\");\r",
+          "  // refresh if missing or expiring within next 60 seconds\r",
+          "  return !token || !exp || (Date.now() > (exp - 60000));\r",
+          "}\r",
+          "\r",
+          "if (needsNewToken()) {\r",
+          "  // Call the token request by name (must exist in this collection)\r",
+          "  postman.setNextRequest(\"01 - Get Access Token (Client Credentials)\");\r",
+          "} else {\r",
+          "  // Continue normally (do nothing)\r",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ]
+}
